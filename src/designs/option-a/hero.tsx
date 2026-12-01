@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Link } from "@tanstack/react-router";
 import { ArrowRight, Check, Play } from "lucide-react";
 
 import {
@@ -75,7 +76,7 @@ export function HeroA() {
           </a>
         </div>
 
-        <LessonView className="lg:col-span-6" />
+        <StartList className="lg:col-span-6" />
       </div>
     </section>
   );
@@ -168,81 +169,62 @@ function IntroDialog() {
 }
 
 /* ------------------------------------------------------------------ */
-/* Right-hand visual: one Hanku Classroom lesson view, nothing floating */
+/* Right-hand side: the three real courses as the visual               */
 /* ------------------------------------------------------------------ */
 
-function LessonView({ className }: { className?: string }) {
+const startFor: Record<string, string> = {
+  intro: "For leaders and non-technical roles",
+  foundations: "For beginners starting to code",
+  applied: "For people who already program",
+};
+
+function StartList({ className }: { className?: string }) {
   return (
-    <figure className={className}>
-      <figcaption className="sr-only">Example lesson in the Hanku Classroom</figcaption>
-      <div className="mx-auto w-full max-w-[34rem] overflow-hidden rounded-xl border border-[#E2E8F0] bg-white shadow-sm">
-        {/* Top bar */}
-        <div className="flex items-center justify-between gap-3 border-b border-[#E2E8F0] px-4 py-3 sm:px-5">
-          <p className="min-w-0 truncate text-[0.78rem] text-slate-500">
-            Foundations for AI
-            <span aria-hidden="true" className="mx-1.5 text-slate-300">
-              /
-            </span>
-            <span className="font-medium text-slate-700">
-              Module 04: Testing &amp; Code Quality
-            </span>
-          </p>
-          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[0.7rem] font-medium text-emerald-700 ring-1 ring-emerald-600/15">
-            <Check aria-hidden="true" className="size-3" strokeWidth={3} />
-            Signed off
-          </span>
-        </div>
-
-        {/* Lesson */}
-        <div className="px-5 py-6 sm:px-7 sm:py-7">
-          <p
-            className={cn(
-              display,
-              "text-xl font-bold tracking-[-0.01em] text-slate-900 sm:text-[1.4rem]",
-            )}
+    <div className={className}>
+      <div className="mx-auto w-full max-w-[32rem] lg:ml-auto">
+        <p className={cn(display, "text-lg font-bold text-slate-900")}>
+          Where would you like to start?
+        </p>
+        <p className="mt-1 text-sm text-slate-500">
+          Three courses. Begin with the one that fits you today.
+        </p>
+        <ol className="mt-6 divide-y divide-slate-200 border-y border-slate-200">
+          {courseTracks.map((track) => (
+            <li key={track.id}>
+              <Link
+                className="group -mx-3 flex items-center gap-5 rounded-lg px-3 py-5 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-primary"
+                search={{ track: track.id }}
+                to="/enroll"
+              >
+                <span className={cn(display, "w-6 text-sm font-bold tabular-nums text-primary")}>
+                  {track.code}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className={cn(display, "block text-lg font-bold text-slate-900")}>
+                    {track.name}
+                  </span>
+                  <span className="mt-0.5 block text-sm text-slate-500">
+                    {startFor[track.id]} · {track.prerequisite}
+                  </span>
+                </span>
+                <ArrowRight
+                  aria-hidden="true"
+                  className="size-5 shrink-0 text-slate-300 transition-all group-hover:translate-x-0.5 group-hover:text-primary"
+                />
+              </Link>
+            </li>
+          ))}
+        </ol>
+        <p className="mt-4 text-sm text-slate-500">
+          Not sure yet?{" "}
+          <a
+            className="font-semibold text-primary underline-offset-4 hover:underline"
+            href={`#${sectionIds.courses}`}
           >
-            Write your first test suite
-          </p>
-          <p className="mt-2 text-[0.9rem] leading-6 text-slate-600">
-            Before you trust a function, prove it. Start with the case people forget: empty input.
-          </p>
-
-          <pre className="mt-5 overflow-x-auto rounded-lg border border-[#E2E8F0] bg-slate-50 px-4 py-3.5 font-mono text-[0.8rem] leading-6 text-slate-700">
-            <code>
-              <span className="text-primary">def</span> test_mean_handles_empty():{"\n"}
-              {"    "}
-              <span className="text-primary">assert</span> mean([]) == 0
-            </code>
-          </pre>
-
-          {/* Instructor note, inline */}
-          <div className="mt-6 flex gap-3 border-t border-[#E2E8F0] pt-5">
-            <span
-              aria-hidden="true"
-              className="grid size-8 shrink-0 place-items-center rounded-full bg-accent text-[0.7rem] font-semibold text-primary"
-            >
-              IR
-            </span>
-            <p className="text-[0.85rem] leading-6 text-slate-600">
-              <span className="font-medium text-slate-900">Instructor review:</span> “Good use of
-              fixtures. Add an edge case for NaN.”
-            </p>
-          </div>
-        </div>
-
-        {/* Footer bar */}
-        <div className="flex items-center justify-between gap-4 border-t border-[#E2E8F0] bg-slate-50/70 px-4 py-2.5 text-[0.75rem] text-slate-500 sm:px-5">
-          <span>
-            Pace: <span className="text-slate-700">4–6 hrs / week</span>
-          </span>
-          <span className="flex items-center gap-2">
-            Progress: <span className="tabular-nums text-slate-700">68%</span>
-            <span aria-hidden="true" className="h-1 w-14 overflow-hidden rounded-full bg-slate-200">
-              <span className="block h-full w-[68%] rounded-full bg-primary" />
-            </span>
-          </span>
-        </div>
+            Compare the courses
+          </a>
+        </p>
       </div>
-    </figure>
+    </div>
   );
 }
