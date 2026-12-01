@@ -10,12 +10,30 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as Design1RouteImport } from './routes/design-1'
+import { Route as Design2RouteImport } from './routes/design-2'
+import { Route as Design3RouteImport } from './routes/design-3'
 import { Route as EnrollRouteImport } from './routes/enroll'
 import { Route as HiringPartnersRouteImport } from './routes/hiring-partners'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Design1Route = Design1RouteImport.update({
+  id: '/design-1',
+  path: '/design-1',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Design2Route = Design2RouteImport.update({
+  id: '/design-2',
+  path: '/design-2',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Design3Route = Design3RouteImport.update({
+  id: '/design-3',
+  path: '/design-3',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EnrollRoute = EnrollRouteImport.update({
@@ -31,30 +49,61 @@ const HiringPartnersRoute = HiringPartnersRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/design-1': typeof Design1Route
+  '/design-2': typeof Design2Route
+  '/design-3': typeof Design3Route
   '/enroll': typeof EnrollRoute
   '/hiring-partners': typeof HiringPartnersRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/design-1': typeof Design1Route
+  '/design-2': typeof Design2Route
+  '/design-3': typeof Design3Route
   '/enroll': typeof EnrollRoute
   '/hiring-partners': typeof HiringPartnersRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/design-1': typeof Design1Route
+  '/design-2': typeof Design2Route
+  '/design-3': typeof Design3Route
   '/enroll': typeof EnrollRoute
   '/hiring-partners': typeof HiringPartnersRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/enroll' | '/hiring-partners'
+  fullPaths:
+    | '/'
+    | '/design-1'
+    | '/design-2'
+    | '/design-3'
+    | '/enroll'
+    | '/hiring-partners'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/enroll' | '/hiring-partners'
-  id: '__root__' | '/' | '/enroll' | '/hiring-partners'
+  to:
+    | '/'
+    | '/design-1'
+    | '/design-2'
+    | '/design-3'
+    | '/enroll'
+    | '/hiring-partners'
+  id:
+    | '__root__'
+    | '/'
+    | '/design-1'
+    | '/design-2'
+    | '/design-3'
+    | '/enroll'
+    | '/hiring-partners'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  Design1Route: typeof Design1Route
+  Design2Route: typeof Design2Route
+  Design3Route: typeof Design3Route
   EnrollRoute: typeof EnrollRoute
   HiringPartnersRoute: typeof HiringPartnersRoute
 }
@@ -66,6 +115,27 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/design-1': {
+      id: '/design-1'
+      path: '/design-1'
+      fullPath: '/design-1'
+      preLoaderRoute: typeof Design1RouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/design-2': {
+      id: '/design-2'
+      path: '/design-2'
+      fullPath: '/design-2'
+      preLoaderRoute: typeof Design2RouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/design-3': {
+      id: '/design-3'
+      path: '/design-3'
+      fullPath: '/design-3'
+      preLoaderRoute: typeof Design3RouteImport
       parentRoute: typeof rootRouteImport
     }
     '/enroll': {
@@ -87,6 +157,9 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  Design1Route: Design1Route,
+  Design2Route: Design2Route,
+  Design3Route: Design3Route,
   EnrollRoute: EnrollRoute,
   HiringPartnersRoute: HiringPartnersRoute,
 }

@@ -23,6 +23,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import { HankuLogo } from "@/components/hanku-logo";
 import { cn } from "@/lib/utils";
 
 type NavItem =
@@ -90,22 +91,16 @@ export function SectionHeader({
         {title}
       </Heading>
       {description ? (
-        <p className="mt-3 text-base leading-7 text-muted-foreground">
-          {description}
-        </p>
+        <p className="mt-3 text-base leading-7 text-muted-foreground">{description}</p>
       ) : null}
     </div>
   );
 }
 
-function Wordmark() {
+function Wordmark({ className }: { className?: string }) {
   return (
-    <Link
-      aria-label="Hanku home"
-      className="font-sans text-lg font-semibold tracking-tight text-foreground"
-      to="/"
-    >
-      Hanku
+    <Link aria-label="Hanku home" className="flex items-center" to="/">
+      <HankuLogo className={className} />
     </Link>
   );
 }
@@ -129,6 +124,7 @@ function ClassroomDialog({
     >
       <DialogContent className="max-w-sm">
         <DialogHeader>
+          <HankuLogo className="mb-2 h-8 self-center sm:self-start" />
           <DialogTitle className="font-display text-xl">Sign into Classroom</DialogTitle>
           <DialogDescription>
             Use the email and password from your Hanku learner account.
@@ -222,8 +218,8 @@ export function HankuHeader() {
             </SheetTrigger>
             <SheetContent className="flex w-[85vw] max-w-sm flex-col gap-0 p-0" side="right">
               <SheetHeader className="border-b border-border px-6 py-5 text-left">
-                <SheetTitle className="font-display text-xl font-bold tracking-tight">
-                  Hanku
+                <SheetTitle>
+                  <HankuLogo className="h-9" />
                 </SheetTitle>
                 <SheetDescription>
                   AI, machine learning, computer vision, and robotics training.
@@ -280,7 +276,7 @@ export function HankuFooter() {
       <div className="site-container py-14">
         <div className="grid gap-10 md:grid-cols-12">
           <div className="md:col-span-4">
-            <Wordmark />
+            <Wordmark className="h-10" />
             <p className="mt-3 max-w-xs text-sm leading-6 text-muted-foreground">
               Training, verified transcripts, and direct hiring across AI, machine learning,
               computer vision, and robotics.

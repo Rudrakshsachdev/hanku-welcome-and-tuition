@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { ArrowRight, ChevronRight } from "lucide-react";
 
 import { HankuFooter, HankuHeader, SectionHeader } from "@/components/hanku-shared";
@@ -14,6 +14,11 @@ import { Button } from "@/components/ui/button";
 import { courseTracks, DEFAULT_USD_INR_RATE } from "@/lib/hanku-data";
 
 export const Route = createFileRoute("/")({
+  // Design review: send "/" (and every "home" link) to Design 1.
+  // Delete this beforeLoad to bring back the original homepage below.
+  beforeLoad: () => {
+    throw redirect({ to: "/design-1", replace: true });
+  },
   head: () => ({
     meta: [
       { title: "Hanku | AI, Machine Learning & Robotics Courses" },

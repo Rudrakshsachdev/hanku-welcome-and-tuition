@@ -84,6 +84,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "AI, machine learning, computer vision, and robotics training with verified coursework and direct employer matching.",
       },
       { name: "author", content: "Hanku" },
+      { name: "theme-color", content: "#4850B8" },
       { property: "og:title", content: "Hanku | Applied AI Engineering Education" },
       {
         property: "og:description",
@@ -104,7 +105,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap",
       },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      // Hanku bulldog mark, generated from public/hanku-logo.png.
+      { rel: "icon", href: "/favicon.ico", sizes: "48x48" },
+      { rel: "icon", href: "/brand/favicon-32.png", type: "image/png", sizes: "32x32" },
+      { rel: "icon", href: "/brand/icon-192.png", type: "image/png", sizes: "192x192" },
+      { rel: "apple-touch-icon", href: "/brand/apple-touch-icon.png" },
     ],
   }),
   shellComponent: RootShell,

@@ -75,7 +75,7 @@ export function HeroEdTech({
           <div className="relative mt-9 flex flex-wrap items-center gap-x-7 gap-y-4">
             <Button
               asChild
-              className="h-12 rounded-md bg-rose-50 px-6 text-[0.95rem] text-rose-600 hover:bg-rose-100"
+              className="h-12 rounded-md bg-primary px-6 text-[0.95rem] text-primary-foreground hover:bg-primary/90"
             >
               <Link hash="curriculum" to="/">
                 Explore Courses
@@ -89,7 +89,7 @@ export function HeroEdTech({
         {/* Right: visual + floating callouts (decorative) */}
         <div aria-hidden="true" className="lg:col-span-6">
           <div className="relative mx-auto aspect-square w-full max-w-[34rem]">
-            <Blob className="absolute inset-0 h-full w-full text-[#1E3A5F]" />
+            <Blob className="absolute inset-0 h-full w-full text-brand-ink" />
 
             {learnerImageSrc ? (
               <img
@@ -153,11 +153,11 @@ function IntroDialog({ videoSrc }: { videoSrc: string | undefined }) {
     <Dialog>
       <DialogTrigger asChild>
         <button
-          className="group inline-flex cursor-pointer items-center gap-3 rounded-full text-sm font-medium text-slate-800 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-4"
+          className="group inline-flex cursor-pointer items-center gap-3 rounded-full text-sm font-medium text-slate-800 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4"
           type="button"
         >
-          <span className="grid size-14 place-items-center rounded-full bg-blue-600/25 transition-colors group-hover:bg-blue-600/35">
-            <span className="grid size-10 place-items-center rounded-full bg-blue-600 text-white transition-colors group-hover:bg-blue-700">
+          <span className="grid size-14 place-items-center rounded-full bg-primary/20 transition-colors group-hover:bg-primary/30">
+            <span className="grid size-10 place-items-center rounded-full bg-primary text-white transition-colors group-hover:bg-primary/90">
               <Play aria-hidden="true" className="ml-0.5 size-4 fill-current" />
             </span>
           </span>
@@ -307,7 +307,7 @@ function LearnersCard({ label, className }: { label: string; className?: string 
             {initials}
           </span>
         ))}
-        <span className="grid size-8 place-items-center rounded-full bg-blue-600 text-[0.6rem] font-semibold ring-2 ring-white sm:size-9 sm:text-[0.65rem]">
+        <span className="grid size-8 place-items-center rounded-full bg-primary text-[0.6rem] font-semibold ring-2 ring-white sm:size-9 sm:text-[0.65rem]">
           {label}
         </span>
       </div>
