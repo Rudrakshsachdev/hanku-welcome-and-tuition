@@ -1,0 +1,12 @@
+Stock footage used in the Design 4 review page (/design-4). All clips are from Pexels and used
+under the Pexels License (free for commercial use, no attribution required): https://www.pexels.com/license/
+
+ch1-live-session.mp4      "Students Typing on Laptops in Classroom Setting" by Allan González
+                          https://www.pexels.com/video/students-typing-on-laptops-in-classroom-setting-31575745/
+ch2-building-models.mp4   "People Looking at the Screen of a Computer" by Kampus Production
+                          https://www.pexels.com/video/people-looking-at-the-screen-of-a-computer-8632599/
+ch3-transcript-review.mp4 "Man and Woman Working On a Laptop" by Gustavo Fring
+                          https://www.pexels.com/video/man-and-woman-working-on-a-laptop-7100911/
+
+Posters (*.jpg) are single frames taken from the clips above.
+Replace these with Hanku's own classroom recordings before launch.
