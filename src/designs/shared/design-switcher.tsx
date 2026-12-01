@@ -8,6 +8,8 @@ const designs = [
   { to: "/design-3", n: "3", label: "Institutional" },
   { to: "/design-4", n: "4", label: "Video lab" },
   { to: "/design-5", n: "5", label: "Career path" },
+  { to: "/design-6", n: "6", label: "Starter guide" },
+  { to: "/design-7", n: "7", label: "Skills roadmap" },
 ] as const;
 
 /**
@@ -40,7 +42,7 @@ export function DesignReviewBar() {
               to={design.to}
             >
               <span className="font-mono">{design.n}</span>
-              <span className="hidden lg:inline">{design.label}</span>
+              <span className="hidden xl:inline">{design.label}</span>
             </Link>
           ))}
         </div>

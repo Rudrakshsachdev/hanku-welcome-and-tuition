@@ -1,0 +1,8 @@
+Frames used on the Design 6 review page (/design-6), taken from Pexels clips used under the
+Pexels License (free for commercial use): https://www.pexels.com/license/
+
+study-session.jpg    Allan González  https://www.pexels.com/video/students-typing-on-laptops-in-classroom-setting-31575745/
+code-review.jpg      Kampus Production  https://www.pexels.com/video/people-looking-at-the-screen-of-a-computer-8632599/
+mentor-feedback.jpg  Gustavo Fring  https://www.pexels.com/video/man-and-woman-working-on-a-laptop-7100911/
+
+Replace with photos of real Hanku sessions (with permission) before launch.
