@@ -1,9 +1,14 @@
 import { useState, type FormEvent } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { CheckCircle2 } from "lucide-react";
+import { AlertCircle, CheckCircle2 } from "lucide-react";
 
+import { HankuFooter, HankuHeader, SectionHeader } from "@/components/hanku-shared";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -11,23 +16,38 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { HankuFooter, HankuHeader } from "@/components/hanku-shared";
+import { Separator } from "@/components/ui/separator";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import {
   convertUsdToInr,
   courseTracks,
   DEFAULT_USD_INR_RATE,
   formatCurrency,
+  isTrackId,
   saveLocalSubmission,
   type TrackId,
 } from "@/lib/hanku-data";
 
+type EnrollSearch = { track?: TrackId };
+
 export const Route = createFileRoute("/enroll")({
+  // Optional ?track=intro|foundations|applied preselects a course (used by the curriculum tabs).
+  validateSearch: (search: Record<string, unknown>): EnrollSearch => {
+    const track = search["track"];
+    return isTrackId(track) ? { track } : {};
+  },
   head: () => ({
     meta: [
       { title: "Enroll at Hanku | Applied AI Coursework" },
-      { name: "description", content: "Apply to a Hanku AI learning track and review tuition in USD or INR." },
+      {
+        name: "description",
+        content: "Apply for a Hanku AI course and see tuition in US dollars or Indian rupees.",
+      },
       { property: "og:title", content: "Enroll at Hanku | Applied AI Coursework" },
-      { property: "og:description", content: "Apply to a Hanku AI learning track and review tuition in USD or INR." },
+      {
+        property: "og:description",
+        content: "Apply for a Hanku AI course and see tuition in US dollars or Indian rupees.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -35,11 +55,14 @@ export const Route = createFileRoute("/enroll")({
   component: EnrollmentPage,
 });
 
+type Currency = "USD" | "INR";
+
 function EnrollmentPage() {
-  const [trackId, setTrackId] = useState<TrackId>("foundations");
+  const search = Route.useSearch();
+  const [trackId, setTrackId] = useState<TrackId>(search.track ?? "foundations");
   const [background, setBackground] = useState("");
   const [startWindow, setStartWindow] = useState("");
-  const [currency, setCurrency] = useState<"USD" | "INR">("USD");
+  const [currency, setCurrency] = useState<Currency>("USD");
   const [exchangeRate, setExchangeRate] = useState(String(DEFAULT_USD_INR_RATE));
   const [submittedName, setSubmittedName] = useState("");
   const [saveError, setSaveError] = useState("");
@@ -58,138 +81,284 @@ function EnrollmentPage() {
 
     try {
       saveLocalSubmission("hanku-enrollment-submissions", values);
-      setSubmittedName(values.fullName ?? "there");
+      setSubmittedName(values["fullName"] ?? "there");
     } catch {
-      setSaveError("This browser could not save your application. Please try again or email info@hanku.com.");
+      setSaveError(
+        "This browser couldn’t save your application. Please try again, or email info@hanku.com.",
+      );
     }
   }
 
   const parsedRate = Number(exchangeRate);
-  const safeRate = Number.isFinite(parsedRate) && parsedRate > 0 ? parsedRate : DEFAULT_USD_INR_RATE;
+  const safeRate =
+    Number.isFinite(parsedRate) && parsedRate > 0 ? parsedRate : DEFAULT_USD_INR_RATE;
   const tuition = selectedTrack.tuitionUsd;
   const convertedTuition = tuition === null ? null : convertUsdToInr(tuition, safeRate);
+  const displayedTuition =
+    tuition === null
+      ? null
+      : formatCurrency(currency === "USD" ? tuition : (convertedTuition ?? 0), currency);
 
   return (
     <>
       <HankuHeader />
       <main className="site-container min-h-[65vh] py-12 md:py-20">
-        <div className="grid gap-12 lg:grid-cols-12 lg:gap-14">
-          <section className="lg:col-span-7">
-            <p className="eyebrow mb-3">Enrollment application</p>
-            <h1 className="max-w-2xl text-4xl leading-tight sm:text-5xl">Choose a course of study.</h1>
-            <p className="mt-4 max-w-xl leading-7 text-muted-foreground">
-              Tell us where you are starting and what you want to learn. Hanku will follow up about the selected track and next available start window.
-            </p>
-            {submittedName ? (
-              <div aria-live="polite" className="mt-7 flex gap-3 border-l-2 border-verified bg-verified/5 p-4">
-                <CheckCircle2 aria-hidden="true" className="mt-0.5 shrink-0 text-verified" size={18} />
-                <div>
-                  <p className="font-medium">Thank you, {submittedName}.</p>
-                  <p className="mt-1 text-sm leading-6 text-muted-foreground">Your application is saved in this browser. Hanku will follow up about your selected track.</p>
-                </div>
-              </div>
-            ) : null}
-            {saveError ? <p aria-live="assertive" className="mt-5 text-sm text-destructive">{saveError}</p> : null}
-            <form className="mt-8 grid gap-5 sm:grid-cols-2" onSubmit={handleSubmit}>
-              <label className="grid gap-2 text-sm font-medium" htmlFor="full-name">
-                Full name
-                <Input autoComplete="name" id="full-name" name="fullName" placeholder="Your name" required />
-              </label>
-              <label className="grid gap-2 text-sm font-medium" htmlFor="email">
-                Email address
-                <Input autoComplete="email" id="email" name="email" placeholder="you@example.com" required type="email" />
-              </label>
-              <label className="grid gap-2 text-sm font-medium" htmlFor="phone">
-                Phone number
-                <Input autoComplete="tel" id="phone" name="phone" placeholder="Country code + number" required type="tel" />
-              </label>
-              <div className="grid gap-2 text-sm font-medium">
-                <label htmlFor="background">Technical background</label>
-                <Select name="background" onValueChange={setBackground} required value={background}>
-                  <SelectTrigger aria-label="Technical background" id="background"><SelectValue placeholder="Select your background" /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="new">New to coding</SelectItem>
-                    <SelectItem value="some">Some programming experience</SelectItem>
-                    <SelectItem value="degree">Computer science or engineering study</SelectItem>
-                    <SelectItem value="working">Working technical professional</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="grid gap-2 text-sm font-medium">
-                <label htmlFor="track">Course track</label>
-                <Select
-                  name="track"
-                  onValueChange={(value) => {
-                    const match = courseTracks.find((track) => track.id === value);
-                    if (match) setTrackId(match.id);
-                  }}
-                  required
-                  value={trackId}
+        <SectionHeader
+          as="h1"
+          description="Tell us where you’re starting and which course you want to take. We’ll follow up about the next available start date."
+          eyebrow="Enrollment application"
+          title="Apply for a course."
+        />
+
+        <div className="mt-12 grid gap-8 lg:grid-cols-12 lg:gap-10">
+          <section aria-labelledby="application-heading" className="lg:col-span-7">
+            <Card>
+              <CardHeader className="border-b border-border">
+                <h2 className="text-xl" id="application-heading">
+                  Your details
+                </h2>
+                <CardDescription>All fields are required.</CardDescription>
+              </CardHeader>
+              <CardContent className="pt-6">
+                {submittedName ? (
+                  <Alert className="mb-6" role="status" variant="success">
+                    <CheckCircle2 aria-hidden="true" className="size-4" />
+                    <AlertTitle>Thanks, {submittedName}.</AlertTitle>
+                    <AlertDescription className="text-muted-foreground">
+                      Your application is saved in this browser. We&apos;ll be in touch about{" "}
+                      {selectedTrack.name}.
+                    </AlertDescription>
+                  </Alert>
+                ) : null}
+                {saveError ? (
+                  <Alert className="mb-6" variant="destructive">
+                    <AlertCircle aria-hidden="true" className="size-4" />
+                    <AlertDescription>{saveError}</AlertDescription>
+                  </Alert>
+                ) : null}
+
+                <form
+                  className="grid gap-5 sm:grid-cols-2"
+                  id="enrollment-form"
+                  onSubmit={handleSubmit}
                 >
-                  <SelectTrigger aria-label="Course track" id="track"><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    {courseTracks.map((track) => <SelectItem key={track.id} value={track.id}>{track.name}</SelectItem>)}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="grid gap-2 text-sm font-medium">
-                <label htmlFor="start-window">Target start window</label>
-                <Select name="startWindow" onValueChange={setStartWindow} required value={startWindow}>
-                  <SelectTrigger aria-label="Target start window" id="start-window"><SelectValue placeholder="Choose a start window" /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="next">Next available cohort</SelectItem>
-                    <SelectItem value="three-months">Within 3 months</SelectItem>
-                    <SelectItem value="six-months">Within 6 months</SelectItem>
-                    <SelectItem value="flexible">Flexible</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="pt-1 sm:col-span-2">
-                <Button size="lg" type="submit">Send enrollment application</Button>
-              </div>
-            </form>
+                  <div className="grid gap-2">
+                    <Label htmlFor="full-name">Full name</Label>
+                    <Input
+                      autoComplete="name"
+                      id="full-name"
+                      name="fullName"
+                      placeholder="Your name"
+                      required
+                    />
+                  </div>
+                  <div className="grid gap-2">
+                    <Label htmlFor="email">Email address</Label>
+                    <Input
+                      autoComplete="email"
+                      id="email"
+                      name="email"
+                      placeholder="you@example.com"
+                      required
+                      type="email"
+                    />
+                  </div>
+                  <div className="grid gap-2">
+                    <Label htmlFor="phone">Phone number</Label>
+                    <Input
+                      autoComplete="tel"
+                      id="phone"
+                      name="phone"
+                      placeholder="Include country code"
+                      required
+                      type="tel"
+                    />
+                  </div>
+                  <div className="grid gap-2">
+                    <Label htmlFor="background">Your background</Label>
+                    <Select
+                      name="background"
+                      onValueChange={setBackground}
+                      required
+                      value={background}
+                    >
+                      <SelectTrigger id="background">
+                        <SelectValue placeholder="Choose one" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="new">New to coding</SelectItem>
+                        <SelectItem value="some">Some programming experience</SelectItem>
+                        <SelectItem value="degree">
+                          Studying computer science or engineering
+                        </SelectItem>
+                        <SelectItem value="working">Working in a technical role</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="grid gap-2">
+                    <Label htmlFor="track">Course</Label>
+                    <Select
+                      name="track"
+                      onValueChange={(value) => {
+                        if (isTrackId(value)) setTrackId(value);
+                      }}
+                      required
+                      value={trackId}
+                    >
+                      <SelectTrigger id="track">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {courseTracks.map((track) => (
+                          <SelectItem key={track.id} value={track.id}>
+                            {track.code} · {track.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="grid gap-2">
+                    <Label htmlFor="start-window">When do you want to start?</Label>
+                    <Select
+                      name="startWindow"
+                      onValueChange={setStartWindow}
+                      required
+                      value={startWindow}
+                    >
+                      <SelectTrigger id="start-window">
+                        <SelectValue placeholder="Choose a start window" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="next">Next available cohort</SelectItem>
+                        <SelectItem value="three-months">Within 3 months</SelectItem>
+                        <SelectItem value="six-months">Within 6 months</SelectItem>
+                        <SelectItem value="flexible">I&apos;m flexible</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </form>
+              </CardContent>
+              <CardFooter className="flex-wrap justify-between gap-4 border-t border-border pt-5">
+                <p className="text-sm text-muted-foreground">
+                  Questions first?{" "}
+                  <a
+                    className="text-primary underline underline-offset-4"
+                    href="mailto:info@hanku.com"
+                  >
+                    info@hanku.com
+                  </a>
+                </p>
+                <Button form="enrollment-form" size="lg" type="submit">
+                  Send application
+                </Button>
+              </CardFooter>
+            </Card>
           </section>
 
-          <aside className="border-t border-border pt-8 lg:col-span-5 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0">
-            <p className="eyebrow mb-3">Tuition estimator</p>
-            <h2 className="text-3xl">Plan in your currency.</h2>
-            <p className="mt-3 text-sm leading-6 text-muted-foreground">
-              Select a track and compare a confirmed USD tuition quote in USD or INR.
-            </p>
-            <div className="mt-7 border-y border-border">
-              <div className="flex flex-wrap items-center justify-between gap-4 py-4">
-                <p className="text-sm font-medium">Display currency</p>
-                <div aria-label="Display currency" className="flex gap-1" role="group">
-                  <Button aria-pressed={currency === "USD"} onClick={() => setCurrency("USD")} size="sm" variant={currency === "USD" ? "default" : "outline"}>USD $</Button>
-                  <Button aria-pressed={currency === "INR"} onClick={() => setCurrency("INR")} size="sm" variant={currency === "INR" ? "default" : "outline"}>INR ₹</Button>
+          <aside aria-labelledby="estimator-heading" className="lg:col-span-5">
+            <Card className="lg:sticky lg:top-24">
+              <CardHeader className="border-b border-border">
+                <p className="eyebrow">Tuition · USD / INR</p>
+                <h2 className="text-xl" id="estimator-heading">
+                  See tuition in your currency
+                </h2>
+                <CardDescription>
+                  Pick a course in the form, then switch between US dollars and Indian rupees.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="grid gap-5 pt-6">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <Label id="currency-label">Show prices in</Label>
+                  <ToggleGroup
+                    aria-labelledby="currency-label"
+                    className="rounded-md border border-input bg-card p-0.5"
+                    onValueChange={(value) => {
+                      if (value === "USD" || value === "INR") setCurrency(value);
+                    }}
+                    type="single"
+                    value={currency}
+                  >
+                    <ToggleGroupItem
+                      className="h-7 rounded-sm px-3 font-mono text-xs data-[state=on]:bg-primary data-[state=on]:text-primary-foreground"
+                      value="USD"
+                    >
+                      USD $
+                    </ToggleGroupItem>
+                    <ToggleGroupItem
+                      className="h-7 rounded-sm px-3 font-mono text-xs data-[state=on]:bg-primary data-[state=on]:text-primary-foreground"
+                      value="INR"
+                    >
+                      INR ₹
+                    </ToggleGroupItem>
+                  </ToggleGroup>
                 </div>
-              </div>
-              <div className="grid gap-2 border-t border-border py-4">
-                <label className="text-sm font-medium" htmlFor="exchange-rate">Exchange rate · INR per USD</label>
-                <Input id="exchange-rate" inputMode="decimal" min="0.01" onChange={(event) => setExchangeRate(event.target.value)} step="0.01" type="number" value={exchangeRate} />
-                <p aria-live="polite" className="font-mono text-xs text-muted-foreground">1 USD = {safeRate.toFixed(2)} INR</p>
-              </div>
-              <div className="border-t border-border py-4">
-                <p className="eyebrow">Selected track</p>
-                <p className="mt-1 font-medium">{selectedTrack.name}</p>
-              </div>
-              <div className="grid grid-cols-[1fr_auto] gap-3 border-t border-border py-4 text-sm">
-                <span className="text-muted-foreground">Tuition</span>
-                <span className="font-mono text-right">{tuition === null ? "Quote needed" : formatCurrency(currency === "USD" ? tuition : convertedTuition ?? 0, currency)}</span>
-                <span className="text-muted-foreground">Exchange basis</span>
-                <span className="font-mono text-right">{currency === "USD" ? "USD quote" : `${safeRate.toFixed(2)} INR / USD`}</span>
-              </div>
-              <div className="flex items-baseline justify-between gap-4 border-t border-border py-5">
-                <span className="font-medium">Estimated tuition</span>
-                <span className="font-display text-xl">{tuition === null ? "Awaiting quote" : formatCurrency(currency === "USD" ? tuition : convertedTuition ?? 0, currency)}</span>
-              </div>
-            </div>
-            {tuition === null ? (
-              <p className="mt-4 text-xs leading-5 text-muted-foreground">Track fees are confirmed by Hanku; no tuition amount has been entered in this estimator yet.</p>
-            ) : null}
-            <Button asChild className="mt-6" variant="link">
-              <Link to="/" hash="#curriculum">Review the curriculum</Link>
-            </Button>
+
+                <div className="grid gap-2">
+                  <Label htmlFor="exchange-rate">Exchange rate (INR per 1 USD)</Label>
+                  <Input
+                    className="font-mono"
+                    id="exchange-rate"
+                    inputMode="decimal"
+                    min="0.01"
+                    onChange={(event) => setExchangeRate(event.target.value)}
+                    step="0.01"
+                    type="number"
+                    value={exchangeRate}
+                  />
+                  <p aria-live="polite" className="font-mono text-xs text-muted-foreground">
+                    1 USD = {safeRate.toFixed(2)} INR
+                  </p>
+                </div>
+
+                <Separator />
+
+                <dl className="grid gap-3 text-sm">
+                  <div className="flex items-baseline justify-between gap-4">
+                    <dt className="text-muted-foreground">Course</dt>
+                    <dd className="text-right font-medium">
+                      <span className="mr-1.5 font-mono text-xs text-primary">
+                        {selectedTrack.code}
+                      </span>
+                      {selectedTrack.name}
+                    </dd>
+                  </div>
+                  <div className="flex items-baseline justify-between gap-4">
+                    <dt className="text-muted-foreground">Converted using</dt>
+                    <dd className="font-mono text-xs">
+                      {currency === "USD" ? "USD price" : `${safeRate.toFixed(2)} INR / USD`}
+                    </dd>
+                  </div>
+                </dl>
+
+                <Separator />
+
+                <div aria-live="polite" className="flex items-baseline justify-between gap-4">
+                  <span className="font-medium">Estimated tuition</span>
+                  {displayedTuition ? (
+                    <span className="font-display text-2xl font-semibold tracking-tight">
+                      {displayedTuition}
+                    </span>
+                  ) : (
+                    <Badge variant="outline">Price on request</Badge>
+                  )}
+                </div>
+              </CardContent>
+              <CardFooter className="flex-col items-start gap-3 border-t border-border bg-background pt-5 text-xs leading-5 text-muted-foreground">
+                {tuition === null ? (
+                  <p>
+                    Hanku confirms tuition for each course. We haven&apos;t listed a price for this
+                    course here yet, so we&apos;ll send it with your follow-up.
+                  </p>
+                ) : (
+                  <p>Rupee amounts are estimates based on the exchange rate above.</p>
+                )}
+                <Button asChild variant="link">
+                  <Link hash="curriculum" to="/">
+                    Compare the courses
+                  </Link>
+                </Button>
+              </CardFooter>
+            </Card>
           </aside>
         </div>
       </main>

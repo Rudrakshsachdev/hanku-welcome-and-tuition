@@ -1,25 +1,33 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { BadgeCheck, Check, ChevronRight, ClipboardCheck } from "lucide-react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { ArrowRight, ChevronRight } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
+import { HankuFooter, HankuHeader, SectionHeader } from "@/components/hanku-shared";
+import { HeroEdTech } from "@/components/hero-edtech";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
-import { HankuFooter, HankuHeader } from "@/components/hanku-shared";
-import { courseTracks } from "@/lib/hanku-data";
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { courseTracks, DEFAULT_USD_INR_RATE } from "@/lib/hanku-data";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Hanku | Applied AI Engineering & Verified Placement" },
-      { name: "description", content: "Rigorous AI engineering training, verified coursework, and direct employer matching with zero finder's fees." },
-      { property: "og:title", content: "Hanku | Applied AI Engineering & Verified Placement" },
-      { property: "og:description", content: "Rigorous AI engineering training, verified coursework, and direct employer matching with zero finder's fees." },
+      { title: "Hanku | AI, Machine Learning & Robotics Courses" },
+      {
+        name: "description",
+        content:
+          "Applied AI, machine learning, computer vision, and robotics courses with verified transcripts and direct employer hiring.",
+      },
+      { property: "og:title", content: "Hanku | AI, Machine Learning & Robotics Courses" },
+      {
+        property: "og:description",
+        content:
+          "Applied AI, machine learning, computer vision, and robotics courses with verified transcripts and direct employer hiring.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -27,237 +35,246 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
+const hiringSteps = [
+  [
+    "01",
+    "Share the role",
+    "Tell us the technical stack, responsibilities, and timeline for your team.",
+  ],
+  [
+    "02",
+    "Meet matched candidates",
+    "We introduce learners who have completed Machine Learning 2+ coursework.",
+  ],
+  [
+    "03",
+    "Review verified work",
+    "Inspect graded modules, assessments, and test results before interviewing.",
+  ],
+  [
+    "04",
+    "Hire directly",
+    "Make an offer directly to the candidate. Hanku charges zero finder’s fees.",
+  ],
+] as const;
+
+const faqs = [
+  [
+    "Do I need to know how to code?",
+    "Not for Intro to AI or Foundations for AI. Both start from zero. Applied Machine Learning assumes you’re comfortable with programming and basic math, either from Foundations for AI or from a degree.",
+  ],
+  [
+    "How much time does it take each week?",
+    "Plan on 4–6 hours a week. Study is self-paced, with expert instruction alongside it.",
+  ],
+  [
+    "What goes on my transcript?",
+    "Each course you complete, the grade you earned, and the tools you’ve been signed off on, such as pytest, Git, and PyTorch. Everything on it comes from your assessed work, not from self-reported claims.",
+  ],
+  [
+    "How much does tuition cost?",
+    "Hanku confirms tuition for each course. On the enrollment page you can view it in US dollars or Indian rupees.",
+  ],
+  ["What do employers pay?", "There’s no finder’s fee. Employers hire candidates directly."],
+  [
+    "How do I sign into the classroom?",
+    "Use Sign into Classroom at the top of any page. If you have trouble getting in, email info@hanku.com.",
+  ],
+] as const;
+
 function Index() {
   return (
     <>
       <HankuHeader />
       <main id="main">
-        <section className="site-container grid gap-12 py-16 md:py-24 lg:grid-cols-12 lg:items-center lg:gap-10">
-          <div className="lg:col-span-7">
-            <p className="eyebrow mb-6">Applied AI engineering &amp; verified placement</p>
-            <h1 className="max-w-3xl text-5xl leading-[1.04] text-foreground sm:text-6xl">
-              Rigorous AI engineering training, proven by verified coursework.
-            </h1>
-            <p className="mt-6 max-w-2xl text-lg leading-8 text-muted-foreground">
-              From foundational Linux and Python tooling to production PyTorch and Transformer systems—backed by audited transcripts and direct employer matching with zero finder&apos;s fees.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Button asChild size="lg">
-                <Link to="/" hash="#curriculum">Explore Curriculum <ChevronRight aria-hidden="true" /></Link>
-              </Button>
-              <Button asChild size="lg" variant="outline">
-                <Link to="/hiring-partners">Hire Vetted Engineers</Link>
-              </Button>
-            </div>
-            <p className="mt-8 border-t border-border pt-4 text-sm text-muted-foreground">
-              Structured learning · Assessed work · A record employers can inspect
-            </p>
-          </div>
-          <TranscriptArtifact />
-        </section>
+        {/* Hero */}
+        <HeroEdTech className="border-b border-border" />
 
-        <section className="border-y border-border bg-secondary/50" id="learners">
-          <div className="site-container grid gap-10 py-14 md:grid-cols-2 md:gap-0">
-            <div className="md:pr-12">
-              <p className="eyebrow mb-3">For learners &amp; engineers</p>
-              <h2 className="text-3xl leading-tight">Build skills you can demonstrate.</h2>
-              <p className="mt-4 leading-7 text-muted-foreground">
-                Progress through structured coursework with real command-line practice, careful testing, and model-building. Leave with a portable transcript that makes your work easier to verify.
-              </p>
-              <div className="mt-5 flex flex-wrap gap-2">
-                {["pytest", "pylint", "black", "uv", "Git", "Linux"].map((tool) => (
-                  <span className="border border-border bg-background px-2.5 py-1 font-mono text-xs" key={tool}>{tool}</span>
-                ))}
-              </div>
-              <Button asChild className="mt-7" variant="link">
-                <Link to="/enroll">Explore enrollment <ChevronRight aria-hidden="true" /></Link>
-              </Button>
-            </div>
-            <div className="border-t border-border pt-10 md:border-l md:border-t-0 md:pl-12 md:pt-0">
-              <p className="eyebrow mb-3">For hiring teams</p>
-              <h2 className="text-3xl leading-tight">Review evidence before the interview.</h2>
-              <p className="mt-4 leading-7 text-muted-foreground">
-                Meet candidates who have completed Machine Learning 2+ coursework. Inspect assessed modules and test performance rather than relying on unverified resume claims.
-              </p>
-              <p className="mt-5 text-sm font-medium text-foreground">Direct hiring. Zero finder&apos;s fees.</p>
-              <Button asChild className="mt-5" variant="link">
-                <Link to="/hiring-partners">Talk with Hanku <ChevronRight aria-hidden="true" /></Link>
-              </Button>
-            </div>
-          </div>
-        </section>
-
+        {/* Three Courses */}
         <section className="site-container py-16 md:py-24" id="curriculum">
-          <div className="grid gap-5 md:grid-cols-12 md:items-end">
-            <div className="md:col-span-7">
-              <p className="eyebrow mb-3">Curriculum index</p>
-              <h2 className="text-4xl leading-tight sm:text-5xl">A clear path from literacy to applied systems.</h2>
-            </div>
-            <p className="md:col-span-4 md:col-start-9 md:pb-1 md:text-right leading-7 text-muted-foreground">
-              Three distinct tracks. Each one adds practical work to a record employers can review.
-            </p>
-          </div>
-          <div className="mt-10 border-y border-border">
+          <SectionHeader
+            description="Three structured courses. Start at the beginning with no coding experience, or begin with Applied Machine Learning if you already program."
+            title="Courses"
+          />
+
+          <div className="mt-10 grid gap-6 lg:grid-cols-3">
             {courseTracks.map((track) => (
-              <article className="grid gap-4 border-b border-border py-6 last:border-b-0 md:grid-cols-12 md:items-center md:gap-6" key={track.id}>
-                <div className="flex items-baseline gap-4 md:col-span-1">
-                  <span className="font-mono text-sm text-muted-foreground">{track.code}</span>
-                  <span className="eyebrow md:hidden">Track</span>
+              <article
+                className="flex flex-col rounded-md border border-border bg-card p-6"
+                key={track.id}
+              >
+                <div className="border-b border-border pb-4">
+                  <p className="text-xs font-medium text-muted-foreground">
+                    {track.code} · {track.stage}
+                  </p>
+                  <h3 className="mt-1.5 text-xl font-semibold text-foreground">{track.name}</h3>
+                  <p className="mt-2.5 text-sm leading-6 text-muted-foreground">{track.overview}</p>
                 </div>
-                <div className="md:col-span-4">
-                  <h3 className="text-2xl">{track.name}</h3>
-                  <p className="mt-1 text-sm leading-6 text-muted-foreground">{track.audience}</p>
+
+                <dl className="grid gap-3 border-b border-border py-4 text-sm">
+                  <div>
+                    <dt className="text-xs font-medium text-muted-foreground">For</dt>
+                    <dd className="mt-0.5 text-foreground">{track.audience}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs font-medium text-muted-foreground">Prerequisite</dt>
+                    <dd className="mt-0.5 text-foreground">{track.prerequisite}</dd>
+                  </div>
+                </dl>
+
+                <div className="py-4">
+                  <p className="text-xs font-medium text-muted-foreground">Core topics</p>
+                  <ul className="mt-2.5 space-y-2 text-sm leading-6 text-foreground">
+                    {track.topics.map((topic) => (
+                      <li className="flex gap-2.5" key={topic}>
+                        <span aria-hidden="true" className="text-muted-foreground">
+                          —
+                        </span>
+                        <span>{topic}</span>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-                <div className="md:col-span-3">
-                  <p className="eyebrow mb-1">Prerequisite</p>
-                  <p className="text-sm text-foreground">{track.prerequisite}</p>
-                </div>
-                <div className="md:col-span-4 md:justify-self-end">
-                  <SyllabusDialog track={track} />
+
+                {track.tools.length > 0 ? (
+                  <div className="flex flex-wrap gap-1.5 pb-5">
+                    {track.tools.map((tool) => (
+                      <Badge key={tool} variant="tool">
+                        {tool}
+                      </Badge>
+                    ))}
+                  </div>
+                ) : null}
+
+                <div className="mt-auto border-t border-border pt-4">
+                  <Link
+                    className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline underline-offset-4"
+                    search={{ track: track.id }}
+                    to="/enroll"
+                  >
+                    Apply for {track.name}
+                    <ArrowRight aria-hidden="true" className="size-3.5" />
+                  </Link>
                 </div>
               </article>
             ))}
           </div>
         </section>
 
-        <section className="border-y border-border bg-secondary/50" id="hiring-process">
-          <div className="site-container py-16 md:py-20">
-            <div className="grid gap-4 md:grid-cols-12 md:items-end">
-              <div className="md:col-span-7">
-                <p className="eyebrow mb-3">For employers</p>
-                <h2 className="text-4xl leading-tight sm:text-5xl">A hiring process built around proof.</h2>
-              </div>
-              <Button asChild className="md:col-span-3 md:col-start-10 md:justify-self-end" variant="outline">
-                <Link to="/hiring-partners">Start a conversation <ChevronRight aria-hidden="true" /></Link>
+        {/* How Employers Hire (Zero Finder's Fees) */}
+        <section className="border-y border-border bg-card py-16 md:py-24" id="learners">
+          <div className="site-container" id="hiring-process">
+            <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+              <SectionHeader
+                description="Employers review candidates who have completed Machine Learning 2+ coursework—inspecting graded modules and test results directly, with zero finder’s fees."
+                title="Direct hiring for engineering teams"
+              />
+              <Button asChild className="self-start md:self-auto" variant="outline">
+                <Link hash="request-candidates" to="/hiring-partners">
+                  Request candidates <ChevronRight aria-hidden="true" />
+                </Link>
               </Button>
             </div>
-            <div className="mt-10 grid gap-7 sm:grid-cols-2 lg:grid-cols-4">
-              {[
-                ["01", "Define the role", "Align on requirements, technical stack, and timeline."],
-                ["02", "Review matched candidates", "Meet learners with verified Machine Learning 2+ coursework."],
-                ["03", "Audit the record", "Review coursework, assessments, and test performance."],
-                ["04", "Interview and hire", "Hire directly with zero finder’s fee."],
-              ].map(([number, title, description]) => (
-                <article className="border-t border-border pt-4" key={number}>
-                  <p className="font-mono text-sm text-primary">{number}</p>
-                  <h3 className="mt-4 text-xl">{title}</h3>
-                  <p className="mt-2 text-sm leading-6 text-muted-foreground">{description}</p>
-                </article>
+
+            <ol className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {hiringSteps.map(([number, title, description]) => (
+                <li className="rounded-md border border-border bg-background p-5" key={number}>
+                  <span className="font-mono text-xs text-primary">{number}</span>
+                  <h3 className="mt-2 text-base font-semibold text-foreground">{title}</h3>
+                  <p className="mt-1.5 text-sm leading-6 text-muted-foreground">{description}</p>
+                </li>
               ))}
+            </ol>
+          </div>
+        </section>
+
+        {/* Enrollment & USD / INR Details */}
+        <section className="site-container py-16 md:py-24" id="enrollment">
+          <div className="grid gap-10 lg:grid-cols-12 lg:items-start">
+            <div className="lg:col-span-6">
+              <SectionHeader
+                description="Study at a steady 4–6 hours per week with self-paced lessons and expert instruction. Tuition is confirmed per course and can be viewed in US dollars (USD) or Indian rupees (INR) when you apply."
+                title="Enrollment and tuition"
+              />
+              <div className="mt-6 flex flex-wrap gap-3">
+                <Button asChild>
+                  <Link to="/enroll">
+                    Start an application <ChevronRight aria-hidden="true" />
+                  </Link>
+                </Button>
+                <Button asChild variant="outline">
+                  <Link hash="curriculum" to="/">
+                    Compare courses
+                  </Link>
+                </Button>
+              </div>
+            </div>
+
+            <div className="rounded-md border border-border bg-card lg:col-span-6">
+              <dl className="divide-y divide-border text-sm">
+                <div className="grid grid-cols-1 gap-1 px-5 py-4 sm:grid-cols-[11rem_1fr] sm:gap-4">
+                  <dt className="font-medium text-muted-foreground">Weekly commitment</dt>
+                  <dd className="text-foreground">
+                    4–6 hours per week, self-paced with instruction
+                  </dd>
+                </div>
+                <div className="grid grid-cols-1 gap-1 px-5 py-4 sm:grid-cols-[11rem_1fr] sm:gap-4">
+                  <dt className="font-medium text-muted-foreground">Verification</dt>
+                  <dd className="text-foreground">
+                    Graded coursework and tool sign-offs (pytest, Git, Linux, PyTorch)
+                  </dd>
+                </div>
+                <div className="grid grid-cols-1 gap-1 px-5 py-4 sm:grid-cols-[11rem_1fr] sm:gap-4">
+                  <dt className="font-medium text-muted-foreground">Tuition currencies</dt>
+                  <dd className="text-foreground">Confirmed per course in USD ($) or INR (₹)</dd>
+                </div>
+                <div className="grid grid-cols-1 gap-1 px-5 py-4 sm:grid-cols-[11rem_1fr] sm:gap-4">
+                  <dt className="font-medium text-muted-foreground">Reference rate</dt>
+                  <dd className="font-mono text-xs leading-6 text-foreground">
+                    1 USD = ₹{DEFAULT_USD_INR_RATE.toFixed(2)} INR on the enrollment page
+                  </dd>
+                </div>
+              </dl>
             </div>
           </div>
         </section>
 
-        <section className="site-container grid gap-6 py-16 md:grid-cols-12 md:py-20" id="about">
-          <div className="md:col-span-4">
-            <p className="eyebrow mb-3">About Hanku</p>
-            <h2 className="text-4xl leading-tight">Learning assessed through real work.</h2>
-          </div>
-          <div className="md:col-span-6 md:col-start-7">
-            <p className="text-lg leading-8 text-muted-foreground">
-              Hanku brings practical AI education and employer access into one place. Learners combine self-paced study with expert instruction, then demonstrate their progress through coursework, assessments, and projects.
-            </p>
-            <dl className="mt-8 grid grid-cols-2 gap-6 border-t border-border pt-5">
-              <div>
-                <dt className="eyebrow">Weekly commitment</dt>
-                <dd className="mt-2 text-lg">4–6 hours</dd>
+        {/* About + Common Questions */}
+        <section className="border-t border-border bg-card py-16 md:py-24" id="about">
+          <div className="site-container grid gap-12 lg:grid-cols-12">
+            <div className="lg:col-span-5">
+              <SectionHeader title="About Hanku" />
+              <div className="mt-4 space-y-4 text-base leading-7 text-muted-foreground">
+                <p>
+                  Hanku combines self-paced study with expert instruction. Learners demonstrate what
+                  they know through coursework, assessments, and projects, and that record goes with
+                  them when they apply for jobs.
+                </p>
+                <p>
+                  Employers get a clear picture of each candidate, and candidates get credit for the
+                  work they actually did. Based in Malvern, Pennsylvania.
+                </p>
               </div>
-              <div>
-                <dt className="eyebrow">Assessment</dt>
-                <dd className="mt-2 text-lg">Projects &amp; practical work</dd>
-              </div>
-            </dl>
-            <Button asChild className="mt-7" variant="link">
-              <Link to="/enroll">Discuss your next step <ChevronRight aria-hidden="true" /></Link>
-            </Button>
+            </div>
+            <div className="lg:col-span-6 lg:col-start-7">
+              <h2 className="mb-3 text-xl font-semibold text-foreground">Common questions</h2>
+              <Accordion className="border-t border-border" collapsible type="single">
+                {faqs.map(([question, answer]) => (
+                  <AccordionItem key={question} value={question}>
+                    <AccordionTrigger className="py-4 text-left text-base">
+                      {question}
+                    </AccordionTrigger>
+                    <AccordionContent className="pr-8 leading-7 text-muted-foreground">
+                      {answer}
+                    </AccordionContent>
+                  </AccordionItem>
+                ))}
+              </Accordion>
+            </div>
           </div>
         </section>
       </main>
       <HankuFooter />
     </>
-  );
-}
-
-function TranscriptArtifact() {
-  return (
-    <aside aria-label="Sample verified transcript" className="lg:col-span-5 lg:col-start-9">
-      <div className="border border-border bg-card p-6 sm:p-8">
-        <div className="flex items-start justify-between gap-4 border-b border-border pb-5">
-          <div>
-            <p className="eyebrow">Hanku · performance record</p>
-            <h2 className="mt-2 text-2xl">Official transcript</h2>
-          </div>
-          <span className="inline-flex items-center gap-1 border border-verified/35 px-2 py-1 font-mono text-[0.62rem] font-medium text-verified">
-            <BadgeCheck aria-hidden="true" size={14} /> VERIFIED
-          </span>
-        </div>
-        <div className="grid grid-cols-2 gap-4 border-b border-border py-5 font-mono text-xs">
-          <div>
-            <p className="eyebrow">Candidate ID</p>
-            <p className="mt-1 text-foreground">HK-2026-0841</p>
-          </div>
-          <div className="text-right">
-            <p className="eyebrow">Record status</p>
-            <p className="mt-1 text-verified">Verified</p>
-          </div>
-        </div>
-        <div className="py-5">
-          <p className="eyebrow mb-3">Completed coursework</p>
-          <div className="space-y-4">
-            {[
-              ["01", "Foundations for AI", "94 / 100"],
-              ["02", "Applied Machine Learning", "91 / 100"],
-            ].map(([number, title, grade]) => (
-              <div className="grid grid-cols-[2rem_1fr_auto] items-center gap-3" key={number}>
-                <span className="font-mono text-xs text-muted-foreground">{number}</span>
-                <span className="text-sm">{title}</span>
-                <span className="font-mono text-xs">{grade}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-        <div className="border-t border-border pt-5">
-          <p className="eyebrow mb-3">Tooling sign-offs</p>
-          <div className="flex flex-wrap gap-2">
-            {["pytest", "Git", "PyTorch"].map((tool) => (
-              <span className="inline-flex items-center gap-1.5 border border-border px-2 py-1 font-mono text-[0.68rem]" key={tool}>
-                <Check aria-hidden="true" className="text-verified" size={12} /> {tool}
-              </span>
-            ))}
-          </div>
-        </div>
-        <p className="mt-6 flex items-center gap-2 border-t border-border pt-4 text-xs text-muted-foreground">
-          <ClipboardCheck aria-hidden="true" className="text-primary" size={15} />
-          Coursework verified against assessed submissions
-        </p>
-      </div>
-    </aside>
-  );
-}
-
-function SyllabusDialog({ track }: { track: (typeof courseTracks)[number] }) {
-  return (
-    <Dialog>
-      <DialogTrigger asChild>
-        <Button className="w-full justify-between md:w-auto" variant="outline">
-          Inspect syllabus <ChevronRight aria-hidden="true" />
-        </Button>
-      </DialogTrigger>
-      <DialogContent className="max-w-xl">
-        <DialogHeader>
-          <p className="eyebrow">Track {track.code} · {track.prerequisite}</p>
-          <DialogTitle className="font-display text-3xl">{track.name}</DialogTitle>
-          <DialogDescription className="leading-6">{track.overview}</DialogDescription>
-        </DialogHeader>
-        <div className="mt-2 border-y border-border">
-          {track.topics.map((topic, index) => (
-            <div className="flex gap-4 border-b border-border py-3 last:border-b-0" key={topic}>
-              <span className="font-mono text-xs text-muted-foreground">{String(index + 1).padStart(2, "0")}</span>
-              <p className="text-sm leading-6">{topic}</p>
-            </div>
-          ))}
-        </div>
-      </DialogContent>
-    </Dialog>
   );
 }

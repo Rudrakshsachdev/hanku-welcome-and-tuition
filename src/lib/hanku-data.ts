@@ -6,10 +6,14 @@ export type CourseTrack = {
   id: TrackId;
   code: string;
   name: string;
+  /** Where the track sits in the progression: literacy → foundations → applied systems. */
+  stage: string;
   audience: string;
   prerequisite: string;
   overview: string;
   topics: string[];
+  /** Tooling learners are signed off on in this track (rendered as mono badges). */
+  tools: string[];
   tuitionUsd: number | null;
 };
 
@@ -18,6 +22,7 @@ export const courseTracks: CourseTrack[] = [
     id: "intro",
     code: "01",
     name: "Intro to AI",
+    stage: "AI literacy",
     audience: "Non-technical leaders, managers, and domain specialists",
     prerequisite: "No coding prerequisites",
     overview:
@@ -28,12 +33,14 @@ export const courseTracks: CourseTrack[] = [
       "Foundational algorithms and machine-learning concepts",
       "Applications in healthcare, finance, games, and NLP",
     ],
+    tools: [],
     tuitionUsd: null,
   },
   {
     id: "foundations",
     code: "02",
     name: "Foundations for AI",
+    stage: "Engineering foundations",
     audience: "Learners beginning a technical path into AI engineering",
     prerequisite: "No coding prerequisites",
     overview:
@@ -44,12 +51,14 @@ export const courseTracks: CourseTrack[] = [
       "Linux administration, REST APIs, and databases",
       "SSL, NumPy, Matplotlib, and multi-node deployment",
     ],
+    tools: ["Python", "Linux", "Git", "uv", "pytest", "pylint", "black", "NumPy"],
     tuitionUsd: null,
   },
   {
     id: "applied",
     code: "03",
     name: "Applied Machine Learning",
+    stage: "Applied systems",
     audience: "Learners with foundational or degree-level grounding",
     prerequisite: "Foundational programming and mathematics",
     overview:
@@ -60,9 +69,14 @@ export const courseTracks: CourseTrack[] = [
       "Q-learning, DQN, and reinforcement learning",
       "Transformer architectures and applied projects",
     ],
+    tools: ["PyTorch", "Scikit-learn", "NumPy", "pytest"],
     tuitionUsd: null,
   },
 ];
+
+export function isTrackId(value: unknown): value is TrackId {
+  return courseTracks.some((track) => track.id === value);
+}
 
 export function convertUsdToInr(usd: number, rate = DEFAULT_USD_INR_RATE) {
   return Math.round(usd * rate * 100) / 100;

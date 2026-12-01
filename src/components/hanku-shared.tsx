@@ -1,55 +1,138 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowUpRight } from "lucide-react";
+import { Info, Menu } from "lucide-react";
 
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Separator } from "@/components/ui/separator";
+import {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
+import { cn } from "@/lib/utils";
 
-const homeLinks = [
-  { label: "Curriculum", hash: "#curriculum" },
-  { label: "For Job Seekers", hash: "#learners" },
+type NavItem =
+  | { label: string; hash: string; href?: never }
+  | { label: string; href: "/hiring-partners"; hash?: never };
+
+const navItems: NavItem[] = [
+  { label: "Courses", hash: "curriculum" },
+  { label: "For Job Seekers", hash: "learners" },
   { label: "Hiring Partners", href: "/hiring-partners" },
-  { label: "About", hash: "#about" },
+  { label: "About", hash: "about" },
 ];
 
-function SiteNavigation() {
+function NavLink({
+  item,
+  className,
+  onClick,
+}: {
+  item: NavItem;
+  className?: string;
+  onClick?: () => void;
+}) {
+  if (item.href) {
+    return (
+      <Link
+        activeProps={{ className: "text-foreground" }}
+        className={className}
+        onClick={onClick}
+        to={item.href}
+      >
+        {item.label}
+      </Link>
+    );
+  }
   return (
-    <nav aria-label="Main navigation" className="flex items-center gap-6 text-sm text-muted-foreground">
-      {homeLinks.map((item) =>
-        item.href ? (
-          <Link className="transition-colors hover:text-foreground" key={item.label} to={item.href}>
-            {item.label}
-          </Link>
-        ) : (
-          <Link
-            className="transition-colors hover:text-foreground"
-            hash={item.hash}
-            key={item.label}
-            to="/"
-          >
-            {item.label}
-          </Link>
-        ),
-      )}
-    </nav>
+    <Link className={className} hash={item.hash} onClick={onClick} to="/">
+      {item.label}
+    </Link>
   );
 }
 
-function ClassroomDialog() {
+/** Standard section header: optional quiet label, heading, optional supporting line. */
+export function SectionHeader({
+  eyebrow,
+  title,
+  description,
+  className,
+  as: Heading = "h2",
+}: {
+  eyebrow?: string;
+  title: ReactNode;
+  description?: ReactNode;
+  className?: string;
+  as?: "h1" | "h2";
+}) {
+  return (
+    <div className={cn("max-w-2xl", className)}>
+      {eyebrow ? <p className="mb-2 text-sm font-medium text-muted-foreground">{eyebrow}</p> : null}
+      <Heading
+        className={cn(
+          "leading-tight text-foreground",
+          Heading === "h1" ? "text-3xl leading-[1.15] sm:text-4xl" : "text-2xl sm:text-3xl",
+        )}
+      >
+        {title}
+      </Heading>
+      {description ? (
+        <p className="mt-3 text-base leading-7 text-muted-foreground">
+          {description}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+function Wordmark() {
+  return (
+    <Link
+      aria-label="Hanku home"
+      className="font-sans text-lg font-semibold tracking-tight text-foreground"
+      to="/"
+    >
+      Hanku
+    </Link>
+  );
+}
+
+function ClassroomDialog({
+  open,
+  onOpenChange,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
   const [submitted, setSubmitted] = useState(false);
 
   return (
-    <Dialog>
-      <DialogTrigger asChild>
-        <Button className="text-muted-foreground" variant="ghost" size="sm">
-          Sign into Classroom
-        </Button>
-      </DialogTrigger>
+    <Dialog
+      onOpenChange={(next) => {
+        onOpenChange(next);
+        if (!next) setSubmitted(false);
+      }}
+      open={open}
+    >
       <DialogContent className="max-w-sm">
         <DialogHeader>
-          <DialogTitle className="font-display text-2xl">Classroom sign-in</DialogTitle>
-          <DialogDescription>Use your Hanku learner account to continue.</DialogDescription>
+          <DialogTitle className="font-display text-xl">Sign into Classroom</DialogTitle>
+          <DialogDescription>
+            Use the email and password from your Hanku learner account.
+          </DialogDescription>
         </DialogHeader>
         <form
           className="grid gap-4"
@@ -58,22 +141,33 @@ function ClassroomDialog() {
             setSubmitted(true);
           }}
         >
-          <label className="grid gap-1.5 text-sm font-medium" htmlFor="classroom-email">
-            Email address
+          <div className="grid gap-2">
+            <Label htmlFor="classroom-email">Email address</Label>
             <Input autoComplete="username" id="classroom-email" required type="email" />
-          </label>
-          <label className="grid gap-1.5 text-sm font-medium" htmlFor="classroom-password">
-            Password
-            <Input autoComplete="current-password" id="classroom-password" required type="password" />
-          </label>
+          </div>
+          <div className="grid gap-2">
+            <Label htmlFor="classroom-password">Password</Label>
+            <Input
+              autoComplete="current-password"
+              id="classroom-password"
+              required
+              type="password"
+            />
+          </div>
           {submitted ? (
-            <p aria-live="polite" className="border-l-2 border-primary pl-3 text-sm text-muted-foreground">
-              Classroom sign-in is not connected on this website yet. Contact{" "}
-              <a className="text-primary underline underline-offset-4" href="mailto:info@hanku.com">
-                info@hanku.com
-              </a>{" "}
-              for learner access.
-            </p>
+            <Alert role="status">
+              <Info aria-hidden="true" className="size-4" />
+              <AlertDescription className="text-muted-foreground">
+                Classroom sign-in isn&apos;t connected to this site yet. Email{" "}
+                <a
+                  className="text-primary underline underline-offset-4"
+                  href="mailto:info@hanku.com"
+                >
+                  info@hanku.com
+                </a>{" "}
+                and we&apos;ll get you into your course.
+              </AlertDescription>
+            </Alert>
           ) : null}
           <Button type="submit">Continue</Button>
         </form>
@@ -83,29 +177,89 @@ function ClassroomDialog() {
 }
 
 export function HankuHeader() {
+  const [classroomOpen, setClassroomOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-border bg-background">
       <div className="site-container flex h-16 items-center justify-between gap-5">
-        <Link aria-label="Hanku home" className="font-display text-2xl font-semibold text-foreground" to="/">
-          Hanku
-        </Link>
-        <div className="hidden items-center gap-7 lg:flex">
-          <SiteNavigation />
-          <ClassroomDialog />
+        <div className="flex items-center gap-10">
+          <Wordmark />
+          <nav aria-label="Main navigation" className="hidden items-center gap-7 lg:flex">
+            {navItems.map((item) => (
+              <NavLink
+                className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+                item={item}
+                key={item.label}
+              />
+            ))}
+          </nav>
+        </div>
+
+        <div className="hidden items-center gap-2 lg:flex">
+          <Button
+            className="text-muted-foreground"
+            onClick={() => setClassroomOpen(true)}
+            size="sm"
+            variant="ghost"
+          >
+            Sign into Classroom
+          </Button>
           <Button asChild size="sm">
             <Link to="/enroll">Enroll Now</Link>
           </Button>
         </div>
-        <div className="flex items-center gap-1 lg:hidden">
-          <ClassroomDialog />
+
+        <div className="flex items-center gap-2 lg:hidden">
           <Button asChild size="sm">
-            <Link to="/enroll">Enroll</Link>
+            <Link to="/enroll">Enroll Now</Link>
           </Button>
+          <Sheet onOpenChange={setMenuOpen} open={menuOpen}>
+            <SheetTrigger asChild>
+              <Button aria-label="Open menu" size="icon" variant="outline">
+                <Menu aria-hidden="true" />
+              </Button>
+            </SheetTrigger>
+            <SheetContent className="flex w-[85vw] max-w-sm flex-col gap-0 p-0" side="right">
+              <SheetHeader className="border-b border-border px-6 py-5 text-left">
+                <SheetTitle className="font-display text-xl font-bold tracking-tight">
+                  Hanku
+                </SheetTitle>
+                <SheetDescription>
+                  AI, machine learning, computer vision, and robotics training.
+                </SheetDescription>
+              </SheetHeader>
+              <nav aria-label="Mobile navigation" className="grid px-3 py-3">
+                {navItems.map((item) => (
+                  <NavLink
+                    className="rounded-md px-3 py-3 text-base text-foreground transition-colors hover:bg-secondary"
+                    item={item}
+                    key={item.label}
+                    onClick={() => setMenuOpen(false)}
+                  />
+                ))}
+              </nav>
+              <div className="mt-auto grid gap-2 border-t border-border p-6">
+                <Button
+                  onClick={() => {
+                    setMenuOpen(false);
+                    setClassroomOpen(true);
+                  }}
+                  variant="outline"
+                >
+                  Sign into Classroom
+                </Button>
+                <SheetClose asChild>
+                  <Button asChild>
+                    <Link to="/enroll">Enroll Now</Link>
+                  </Button>
+                </SheetClose>
+              </div>
+            </SheetContent>
+          </Sheet>
         </div>
       </div>
-      <div className="site-container overflow-x-auto pb-2 lg:hidden">
-        <SiteNavigation />
-      </div>
+      <ClassroomDialog onOpenChange={setClassroomOpen} open={classroomOpen} />
     </header>
   );
 }
@@ -117,55 +271,66 @@ const legalRequests = [
   "Do Not Sell My Personal Information",
 ];
 
+const footerLinkClass =
+  "text-sm leading-7 text-muted-foreground transition-colors hover:text-foreground";
+
 export function HankuFooter() {
   return (
-    <footer className="border-t border-border bg-background">
-      <div className="site-container grid gap-10 py-12 md:grid-cols-12">
-        <div className="md:col-span-4">
-          <Link className="font-display text-2xl font-semibold" to="/">
-            Hanku
-          </Link>
-          <p className="mt-3 max-w-xs text-sm leading-6 text-muted-foreground">
-            Applied AI education, verified coursework, and direct connections to technical teams.
-          </p>
-        </div>
-        <div className="md:col-span-3">
-          <p className="eyebrow mb-3">Visit</p>
-          <address className="not-italic text-sm leading-6 text-muted-foreground">
-            75 Valley Stream Parkway<br />
-            Malvern, PA 19355
-          </address>
-        </div>
-        <div className="md:col-span-2">
-          <p className="eyebrow mb-3">Contact</p>
-          <a className="block text-sm leading-6 text-muted-foreground hover:text-foreground" href="mailto:info@hanku.com">
-            info@hanku.com
-          </a>
-          <a className="block text-sm leading-6 text-muted-foreground hover:text-foreground" href="tel:+14843542985">
-            484-354-2985
-          </a>
-        </div>
-        <div className="md:col-span-3">
-          <p className="eyebrow mb-3">Explore</p>
-          <div className="grid gap-2 text-sm text-muted-foreground">
-            <Link className="hover:text-foreground" to="/" hash="#curriculum">Curriculum</Link>
-            <Link className="hover:text-foreground" to="/enroll">Enrollment</Link>
-            <Link className="hover:text-foreground" to="/hiring-partners">Hiring Partners</Link>
+    <footer className="border-t border-border bg-card">
+      <div className="site-container py-14">
+        <div className="grid gap-10 md:grid-cols-12">
+          <div className="md:col-span-4">
+            <Wordmark />
+            <p className="mt-3 max-w-xs text-sm leading-6 text-muted-foreground">
+              Training, verified transcripts, and direct hiring across AI, machine learning,
+              computer vision, and robotics.
+            </p>
+          </div>
+          <div className="md:col-span-3">
+            <p className="eyebrow mb-3">Office</p>
+            <address className="text-sm leading-7 not-italic text-muted-foreground">
+              75 Valley Stream Parkway
+              <br />
+              Malvern, PA 19355
+            </address>
+          </div>
+          <div className="md:col-span-2">
+            <p className="eyebrow mb-3">Contact</p>
+            <a className={cn(footerLinkClass, "block")} href="mailto:info@hanku.com">
+              info@hanku.com
+            </a>
+            <a className={cn(footerLinkClass, "block")} href="tel:+14843542985">
+              484-354-2985
+            </a>
+          </div>
+          <div className="md:col-span-3">
+            <p className="eyebrow mb-3">Explore</p>
+            <div className="grid">
+              {navItems.map((item) => (
+                <NavLink className={footerLinkClass} item={item} key={item.label} />
+              ))}
+              <Link className={footerLinkClass} to="/enroll">
+                Enrollment &amp; Tuition
+              </Link>
+            </div>
           </div>
         </div>
-        <div className="flex flex-wrap gap-x-5 gap-y-2 border-t border-border pt-5 text-xs text-muted-foreground md:col-span-12">
-          {legalRequests.map((item) => (
-            <a
-              aria-label={`Request ${item} from Hanku`}
-              className="hover:text-foreground"
-              href={`mailto:info@hanku.com?subject=${encodeURIComponent(item)}`}
-              key={item}
-              title={`Request ${item}`}
-            >
-              {item}
-            </a>
-          ))}
-          <span className="ml-auto inline-flex items-center gap-1">© {new Date().getFullYear()} Hanku <ArrowUpRight aria-hidden="true" size={12} /></span>
+        <Separator className="my-8" />
+        <div className="flex flex-col gap-4 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+          <span>© {new Date().getFullYear()} Hanku. All rights reserved.</span>
+          <div className="flex flex-wrap gap-x-5 gap-y-2">
+            {legalRequests.map((item) => (
+              <a
+                aria-label={`Request ${item} from Hanku`}
+                className="transition-colors hover:text-foreground"
+                href={`mailto:info@hanku.com?subject=${encodeURIComponent(item)}`}
+                key={item}
+                title={`Request ${item}`}
+              >
+                {item}
+              </a>
+            ))}
+          </div>
         </div>
       </div>
     </footer>
