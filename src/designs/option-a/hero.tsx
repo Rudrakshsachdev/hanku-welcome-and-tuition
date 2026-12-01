@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { ArrowRight, BadgeCheck, Check, Clock3, MessageSquareText, Play } from "lucide-react";
+import { ArrowRight, Check, Play } from "lucide-react";
 
 import {
   Dialog,
@@ -75,7 +75,7 @@ export function HeroA() {
           </a>
         </div>
 
-        <HeroShowcase className="lg:col-span-6" />
+        <LessonView className="lg:col-span-6" />
       </div>
     </section>
   );
@@ -168,129 +168,81 @@ function IntroDialog() {
 }
 
 /* ------------------------------------------------------------------ */
-/* Right-hand visual: organic navy backdrop with floating UI callouts  */
+/* Right-hand visual: one Hanku Classroom lesson view, nothing floating */
 /* ------------------------------------------------------------------ */
 
-function HeroShowcase({ className }: { className?: string }) {
+function LessonView({ className }: { className?: string }) {
   return (
-    <div aria-hidden="true" className={className}>
-      <div className="relative mx-auto aspect-[1/1.02] w-full max-w-[33rem]">
-        {/* Backdrop shapes */}
-        <svg
-          className="absolute right-[-6%] top-[-4%] h-[62%] w-[62%] text-accent"
-          fill="currentColor"
-          viewBox="0 0 200 200"
-        >
-          <path d="M146 22c28 14 44 46 40 80-4 33-25 66-58 78-34 12-79 3-101-26C5 125 9 84 28 54 47 23 89 4 118 9c10 2 20 7 28 13Z" />
-        </svg>
-        <svg
-          className="absolute bottom-[2%] left-[4%] h-[86%] w-[88%] text-primary"
-          fill="currentColor"
-          viewBox="0 0 400 400"
-        >
-          <path d="M216 22c62 4 128 40 158 102 30 60 20 140-28 190-46 48-124 72-192 58C88 358 30 314 14 250-2 184 22 112 72 68c40-35 92-49 144-46Z" />
-        </svg>
-        <DotGrid className="absolute bottom-[-2%] right-[2%] h-24 w-32 text-slate-300" />
-        <svg
-          className="absolute left-[2%] top-[12%] h-14 w-14 text-brand-blue"
-          fill="none"
-          stroke="currentColor"
-          strokeLinecap="round"
-          strokeWidth="3"
-          viewBox="0 0 60 60"
-        >
-          <path d="M10 42c6-14 14-22 26-26M22 50c8-6 14-8 26-10M30 10c2 6 2 10 0 16" />
-        </svg>
-
-        {/* Lesson card */}
-        <div className="absolute left-1/2 top-[22%] w-[74%] -translate-x-1/2 rounded-2xl bg-white p-5 shadow-[0_24px_60px_-20px_rgba(15,23,42,0.45)] sm:p-6">
-          <div className="flex items-center justify-between gap-3">
-            <span className="rounded-full bg-accent px-2.5 py-1 text-[0.7rem] font-semibold text-primary">
-              Foundations for AI
+    <figure className={className}>
+      <figcaption className="sr-only">Example lesson in the Hanku Classroom</figcaption>
+      <div className="mx-auto w-full max-w-[34rem] overflow-hidden rounded-xl border border-[#E2E8F0] bg-white shadow-sm">
+        {/* Top bar */}
+        <div className="flex items-center justify-between gap-3 border-b border-[#E2E8F0] px-4 py-3 sm:px-5">
+          <p className="min-w-0 truncate text-[0.78rem] text-slate-500">
+            Foundations for AI
+            <span aria-hidden="true" className="mx-1.5 text-slate-300">
+              /
             </span>
-            <span className="text-[0.7rem] font-medium text-slate-400">Engineering practice</span>
-          </div>
+            <span className="font-medium text-slate-700">
+              Module 04: Testing &amp; Code Quality
+            </span>
+          </p>
+          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[0.7rem] font-medium text-emerald-700 ring-1 ring-emerald-600/15">
+            <Check aria-hidden="true" className="size-3" strokeWidth={3} />
+            Signed off
+          </span>
+        </div>
+
+        {/* Lesson */}
+        <div className="px-5 py-6 sm:px-7 sm:py-7">
           <p
             className={cn(
               display,
-              "mt-3 text-[1.05rem] font-bold leading-snug text-slate-900 sm:text-lg",
+              "text-xl font-bold tracking-[-0.01em] text-slate-900 sm:text-[1.4rem]",
             )}
           >
             Write your first test suite
           </p>
-          <pre className="mt-3 overflow-hidden rounded-lg bg-slate-50 px-3 py-2.5 font-mono text-[0.68rem] leading-5 text-slate-600 sm:text-xs sm:leading-5">
-            <span className="text-primary">def</span> test_mean_handles_empty():{"\n"}
-            {"    "}
-            <span className="text-primary">assert</span> mean([]) == 0
+          <p className="mt-2 text-[0.9rem] leading-6 text-slate-600">
+            Before you trust a function, prove it. Start with the case people forget: empty input.
+          </p>
+
+          <pre className="mt-5 overflow-x-auto rounded-lg border border-[#E2E8F0] bg-slate-50 px-4 py-3.5 font-mono text-[0.8rem] leading-6 text-slate-700">
+            <code>
+              <span className="text-primary">def</span> test_mean_handles_empty():{"\n"}
+              {"    "}
+              <span className="text-primary">assert</span> mean([]) == 0
+            </code>
           </pre>
-          <div className="mt-4">
-            <div className="flex justify-between text-[0.7rem] font-medium text-slate-500">
-              <span>Lesson progress</span>
-              <span className="text-slate-700">68%</span>
-            </div>
-            <div className="mt-1.5 h-1.5 rounded-full bg-slate-100">
-              <div className="h-full w-[68%] rounded-full bg-primary" />
-            </div>
+
+          {/* Instructor note, inline */}
+          <div className="mt-6 flex gap-3 border-t border-[#E2E8F0] pt-5">
+            <span
+              aria-hidden="true"
+              className="grid size-8 shrink-0 place-items-center rounded-full bg-accent text-[0.7rem] font-semibold text-primary"
+            >
+              IR
+            </span>
+            <p className="text-[0.85rem] leading-6 text-slate-600">
+              <span className="font-medium text-slate-900">Instructor review:</span> “Good use of
+              fixtures. Add an edge case for NaN.”
+            </p>
           </div>
         </div>
 
-        {/* Floating callouts */}
-        <Callout className="left-[-2%] top-[3%] sm:left-[0%]">
-          <span className="grid size-9 place-items-center rounded-full bg-emerald-50">
-            <BadgeCheck className="size-5 text-verified" />
-          </span>
+        {/* Footer bar */}
+        <div className="flex items-center justify-between gap-4 border-t border-[#E2E8F0] bg-slate-50/70 px-4 py-2.5 text-[0.75rem] text-slate-500 sm:px-5">
           <span>
-            <span className="block text-[0.8rem] font-semibold text-slate-900">
-              pytest signed off
-            </span>
-            <span className="block text-[0.7rem] text-slate-500">Added to your transcript</span>
+            Pace: <span className="text-slate-700">4–6 hrs / week</span>
           </span>
-        </Callout>
-
-        <Callout className="bottom-[13%] right-[-2%] sm:right-[0%]">
-          <span className="grid size-9 place-items-center rounded-full bg-accent">
-            <MessageSquareText className="size-4 text-primary" />
-          </span>
-          <span className="max-w-[11rem]">
-            <span className="block text-[0.8rem] font-semibold text-slate-900">
-              Instructor feedback
-            </span>
-            <span className="block text-[0.7rem] leading-4 text-slate-500">
-              “Good use of fixtures. Add an edge case for NaN.”
+          <span className="flex items-center gap-2">
+            Progress: <span className="tabular-nums text-slate-700">68%</span>
+            <span aria-hidden="true" className="h-1 w-14 overflow-hidden rounded-full bg-slate-200">
+              <span className="block h-full w-[68%] rounded-full bg-primary" />
             </span>
           </span>
-        </Callout>
-
-        <Callout className="bottom-[2%] left-[10%] py-2 pl-2.5 pr-3.5">
-          <Clock3 className="size-4 text-primary" />
-          <span className="text-[0.75rem] font-semibold text-slate-800">4–6 hrs / week</span>
-        </Callout>
+        </div>
       </div>
-    </div>
-  );
-}
-
-function Callout({ className, children }: { className?: string; children: ReactNode }) {
-  return (
-    <div
-      className={cn(
-        "absolute flex items-center gap-3 rounded-2xl bg-white p-3 shadow-[0_14px_34px_-12px_rgba(15,23,42,0.35)] ring-1 ring-slate-900/5",
-        className,
-      )}
-    >
-      {children}
-    </div>
-  );
-}
-
-function DotGrid({ className }: { className?: string }) {
-  return (
-    <svg className={className} fill="currentColor" viewBox="0 0 128 96">
-      {Array.from({ length: 6 }, (_, row) =>
-        Array.from({ length: 8 }, (_, col) => (
-          <circle cx={8 + col * 16} cy={8 + row * 16} key={`${row}-${col}`} r="2" />
-        )),
-      )}
-    </svg>
+    </figure>
   );
 }
